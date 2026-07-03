@@ -58,3 +58,25 @@ func (c *Cache[V]) Get(key string) (V,bool){
 	return node.value , true
 
 }
+
+func (c *Cache[V]) Put(key string, value V){
+	n , ok := c.items[key]
+
+	if ok{
+		n.value = value
+		c.remove(n)
+		c.addFront(n)
+		return
+	}
+
+	if len(c.items) >= c.capacity {
+        victim := c.tail.prev
+        delete(c.items, victim.key)
+        c.remove(victim)
+    }
+
+	n = &node[V]{key: key , value: value}
+	c.items[key] = n
+	c.addFront(n)
+	
+}
