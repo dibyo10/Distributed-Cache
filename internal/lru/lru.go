@@ -29,3 +29,32 @@ func NewCache[V any] (capacity int) *Cache[V]{
 		tail: tail,
 	}
 }
+
+func (c *Cache[V]) addFront(n *node[V]){
+
+	n.prev = c.head
+	n.next = c.head.next
+	c.head.next.prev = n
+	c.head.next = n
+	
+}
+
+func (c *Cache[V]) remove(n *node[V]){
+	n.prev.next = n.next
+	n.next.prev = n.prev
+}
+
+func (c *Cache[V]) Get(key string) (V,bool){
+
+	node, ok:= c.items[key]
+
+	if !ok{
+		var zero V
+		return zero,false
+	}
+	c.remove(node)
+	c.addFront(node)
+
+	return node.value , true
+
+}
